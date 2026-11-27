@@ -1,0 +1,26 @@
+{
+  "studio": {
+    "name": "Tuổi Hai Mấy Studio",
+    "description": "Studio làm nội dung cho người trẻ tuổi 20-30: Reels/Shorts về tài chính cá nhân, phát triển bản thân, tiếp thị liên kết Shopee. Ưu tiên ý tưởng làm được thành video ngắn trong tuần."
+  },
+  "team": [
+    {
+      "discordId": "123456789012345678",
+      "name": "Phát",
+      "role": "Founder / duyệt nội dung",
+      "skills": ["chiến lược", "tài chính cá nhân", "duyệt kịch bản"]
+    },
+    {
+      "discordId": "234567890123456789",
+      "name": "Thành viên A",
+      "role": "Biên kịch",
+      "skills": ["viết kịch bản Reels", "nghiên cứu chủ đề", "viết caption"]
+    },
+    {
+      "discordId": "345678901234567890",
+      "name": "Thành viên B",
+      "role": "Dựng video",
+      "skills": ["After Effects", "Premiere", "thiết kế thumbnail"]
+    }
+  ]
+}

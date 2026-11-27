@@ -1,0 +1,17 @@
+{
+  "name": "coo-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bot COO cho Discord Tuổi Hai Mấy Studio: nhận link, nghiên cứu, phân việc",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=20.6" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "discord.js": "^14.28.1"
+  }
+}
