@@ -205,6 +205,11 @@ async function minh(s) {
         { type: 'expense', amount: tr(5), note: 'Sữa bỉm, đi khám', category_name: 'Gia đình', d: 12 },
         { type: 'expense', amount: tr(9), note: 'Sinh hoạt', category_name: 'Ăn uống', d: 15 },
       ], 3);
+      // Dữ liệu mẫu dừng ở 2026-05; app tính tỉ lệ nợ/thu nhập trên các tháng gần
+      // nhất, nên khi "hôm nay" đã trôi xa khỏi mốc đó thì không còn tháng nào có
+      // lương. Khai thu nhập hộ gia đình để phép kiểm không phụ thuộc ngày chạy.
+      await c.POST('/income-streams', { name: 'Lương chồng', net_amount: tr(33), frequency: 'monthly', type: 'salary', currency: 'VND' });
+      await c.POST('/income-streams', { name: 'Lương vợ', net_amount: tr(15), frequency: 'monthly', type: 'salary', currency: 'VND' });
       const d = (await c.GET('/debts')).summary;
       must(d.dti !== null && d.dti > 0.1 && d.dti < 1.2, `DTI vô lý sau khi vay mua nhà: ${d.dti}`);
       const nw = (await c.GET('/networth')).current;
