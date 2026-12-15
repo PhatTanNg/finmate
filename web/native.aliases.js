@@ -24,6 +24,7 @@ export const FILE_ALIASES = {
   [path.join(SERVER_SRC, 'db_context.js')]: native('db_context.browser.js'),
   [path.join(SERVER_SRC, 'services', 'accounts.js')]: native('accounts.browser.js'),
   [path.join(SERVER_SRC, 'services', 'sync.js')]: native('sync.browser.js'),
+  [path.join(SERVER_SRC, 'services', 'ledgers.js')]: native('ledgers.browser.js'),
 };
 
 /** Giải một import: trả đường dẫn thay thế hoặc null. */
