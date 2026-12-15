@@ -181,10 +181,17 @@ test('monthsToCapital tính theo lãi kép hàng tháng, không phải cộng d�
  */
 test('số công cụ AI trong README khớp với mã', async () => {
   const { TOOLS } = await import('../src/services/chat/tools.js');
-  const readme = readFileSync(fileURLToPath(new URL('../../README.md', import.meta.url)), 'utf8');
-  const nums = [...readme.matchAll(/(\d+) công cụ(?! ghi| tra)/g)].map((m) => Number(m[1]));
-  assert.ok(nums.length > 0, 'README không nhắc số công cụ nào');
-  for (const n of new Set(nums)) {
-    assert.equal(n, TOOLS.length, `README ghi ${n} công cụ nhưng mã có ${TOOLS.length}`);
+  // Hai bản README (Việt, Anh) cùng phải khớp với mã.
+  const docs = [
+    ['README.vi.md', /(\d+) công cụ(?! ghi| tra)/g],
+    ['README.md', /(\d+) tools\b/g],
+  ];
+  for (const [file, re] of docs) {
+    const readme = readFileSync(fileURLToPath(new URL(`../../${file}`, import.meta.url)), 'utf8');
+    const nums = [...readme.matchAll(re)].map((m) => Number(m[1]));
+    assert.ok(nums.length > 0, `${file} không nhắc số công cụ nào`);
+    for (const n of new Set(nums)) {
+      assert.equal(n, TOOLS.length, `${file} ghi ${n} công cụ nhưng mã có ${TOOLS.length}`);
+    }
   }
 });
