@@ -1,3 +1,5 @@
+import { EN } from './i18n.js';
+
 /**
  * Định dạng tiền đa tiền tệ. Số tiền luôn là **đơn vị nhỏ nhất** của đồng tiền
  * (VND: 1đ, EUR: 1 cent) — giống hệt quy ước phía server.
@@ -89,7 +91,7 @@ export function vnDate(s) {
   return `${dd}/${m}/${y}`;
 }
 
-export const monthLabel = (mk) => (mk ? `T${Number(mk.slice(5, 7))}/${mk.slice(0, 4)}` : '');
+export const monthLabel = (mk) => (mk ? (EN ? new Date(`${mk.slice(0, 7)}-15`).toLocaleDateString('en-IE', { month: 'short', year: 'numeric' }) : `T${Number(mk.slice(5, 7))}/${mk.slice(0, 4)}`) : '');
 
 /** Markdown tối giản: **đậm**, _nghiêng_, `code`, danh sách, tiêu đề, xuống dòng. */
 export function mdToHtml(text = '') {

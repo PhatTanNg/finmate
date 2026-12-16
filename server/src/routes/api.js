@@ -33,6 +33,7 @@ import { listRemittances, remittanceSummary, timingAdvice, quote as fxQuote, cos
 import { CURRENCIES, CURRENCY_CODES, normalizeCurrency } from '../util/currency.js';
 import { recomputeBaseAmounts } from '../services/ledger.js';
 import { chat, history as chatHistory, ensureWelcome, resetChat } from '../services/chat/index.js';
+import { setupEnglish } from '../services/chat/english.js';
 import { llmEnabled, llmModel, llmProvider, llmStatus, llmUsage, testLlm } from '../services/chat/llm.js';
 import { bangGia, giaCua } from '../services/chat/gia.js';
 import { listActions, actionDetail, actionStats, undoAction, undoLast, undoBatch, pruneActions } from '../services/ai_audit.js';
@@ -727,6 +728,7 @@ router.post('/chat', wrap(async (req, res) => {
     image: req.body?.image || null,
     images: req.body?.images || null,
     offline: req.body?.offline === true,
+    lang: req.body?.lang,
   });
   ok(res, result);
 }));
@@ -757,6 +759,7 @@ router.post('/chat/stream', async (req, res) => {
       image: req.body?.image || null,
       images: req.body?.images || null,
       offline: req.body?.offline === true,
+      lang: req.body?.lang,
       onEvent: (ev) => send(ev.type, ev),
     });
     send('done', { ok: true, ...result });
@@ -768,6 +771,11 @@ router.post('/chat/stream', async (req, res) => {
     res.end();
   }
 });
+router.post('/lang/en', wrap(async (req, res) => {
+  setupEnglish();
+  ok(res, {});
+}));
+
 router.post('/chat/reset', wrap(async (req, res) => {
   const r = resetChat({ keepData: req.body?.keep_data !== false });
   ok(res, { started: r });

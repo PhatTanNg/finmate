@@ -4,6 +4,7 @@ import { today, monthKey, monthStart, monthEnd } from '../../util/date.js';
 import { norm } from '../../util/vi.js';
 import { detectIntent, looksLikeQuestion } from './nlu.js';
 import { HANDLERS } from './handlers.js';
+import { replyEnglish, QUICK_EN } from './english.js';
 import { handleOnboarding, startOnboarding, currentOnboardingQuestion } from './onboarding.js';
 import { llmEnabled, classify, answer, llmStatus, llmPaused } from './llm.js';
 import { baseCurrency } from '../fx.js';
@@ -262,7 +263,7 @@ export function validImages(images, image = null) {
  *   onEvent nhận tiến trình từng bước (đang suy nghĩ, đang gọi công cụ nào) để
  *           giao diện hiện theo thời gian thực thay vì ba chấm chờ đợi.
  */
-export async function chat(text, { image = null, images = null, onEvent = null, offline = false } = {}) {
+export async function chat(text, { image = null, images = null, onEvent = null, offline = false, lang = 'vi' } = {}) {
   const message = String(text || '').trim();
   const imgs = validImages(images, image);
   if (!message && !imgs.length) return { reply: 'Bạn muốn hỏi gì nào?', quick: [] };
@@ -271,6 +272,13 @@ export async function chat(text, { image = null, images = null, onEvent = null, 
   const dauAnh = imgs.length > 1 ? `\n📷 [đã gửi kèm ${imgs.length} ảnh]` : '\n📷 [đã gửi kèm ảnh]';
   const loiMacDinh = imgs.length > 1 ? 'Ghi giúp mình các giao dịch trong những ảnh này.' : 'Ghi giúp mình giao dịch trong ảnh này.';
   saveMessage('user', imgs.length ? `${message || loiMacDinh}${dauAnh}` : message, null, imgs.length ? { image: true, images: imgs.length } : {});
+
+  // English without an AI model uses its own rules; with a model, the model is asked to answer in English.
+  if (lang === 'en' && !imgs.length && (offline || !agentEnabled() || llmPaused())) {
+    const res = replyEnglish(message);
+    saveMessage('assistant', res.reply, res.intent);
+    return { ...res, quick: QUICK_EN };
+  }
 
   const p = get('SELECT * FROM profile WHERE id = 1') || {};
   const isOnboarding = !p.onboarded && !alreadySetUp();
@@ -304,7 +312,7 @@ export async function chat(text, { image = null, images = null, onEvent = null, 
     fallback = { nguon: 'rules', ly_do: 'mất kết nối tới máy chủ AI, tạm dùng bộ luật', offline: true };
   } else if (agentEnabled()) {
     const prior = recent(30).slice(0, -1); // bỏ chính câu vừa lưu
-    const res = await runAgent(message, prior, { onboarding: isOnboarding, images: imgs, onEvent });
+    const res = await runAgent(message, prior, { onboarding: isOnboarding, images: imgs, onEvent, lang });
     if (res) {
       if (res.mutated) generateInsights();
       saveMessage('assistant', res.reply, isOnboarding ? 'onboarding' : 'agent', { tools: res.calls, batch: res.batch, mutated: res.mutated });
