@@ -1,4 +1,5 @@
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { L, EN, LANG, switchLang } from './lib/i18n.js';
 import { api, getKey, setKey, setLockHandler, EMBEDDED, guiHangChoNgay, xoaKhoGet, setLedger } from './lib/api.js';
 import { soViec, theoDoi, datChu } from './lib/queue.js';
 import { short, setBaseCurrency } from './lib/format.js';
@@ -28,38 +29,38 @@ import Settings from './pages/Settings.jsx';
 import More from './pages/More.jsx';
 
 const NAV = [
-  { g: 'Hằng ngày' },
-  { k: 'dashboard', ico: '🏠', label: 'Trang chủ' },
-  { k: 'chat', ico: '💬', label: 'Trò chuyện' },
-  { k: 'transactions', ico: '🧾', label: 'Giao dịch' },
-  { k: 'insights', ico: '🔔', label: 'Cảnh báo', badge: true },
-  { g: 'Tiền của tôi' },
-  { k: 'accounts', ico: '🏦', label: 'Tài khoản' },
-  { k: 'funds', ico: '🧺', label: 'Quỹ & phân bổ' },
-  { k: 'budgets', ico: '🎛', label: 'Ngân sách' },
-  { k: 'goals', ico: '🎯', label: 'Mục tiêu' },
-  { g: 'Tăng trưởng' },
-  { k: 'income', ico: '💼', label: 'Nguồn thu' },
-  { k: 'investments', ico: '📈', label: 'Đầu tư' },
-  { k: 'debts', ico: '💳', label: 'Nợ vay' },
-  { k: 'currency', ico: '💱', label: 'Tiền tệ & chuyển tiền' },
-  { k: 'fire', ico: '🔥', label: 'Tự do tài chính' },
-  { g: 'Cố vấn' },
-  { k: 'advisor', ico: '🧭', label: 'Cố vấn' },
-  { k: 'ailog', ico: '🧠', label: 'AI đã làm gì' },
-  { k: 'automation', ico: '⚡', label: 'Tự động hoá' },
-  { k: 'settings', ico: '⚙️', label: 'Cài đặt' },
+  { g: L('Hằng ngày', 'Everyday') },
+  { k: 'dashboard', ico: '🏠', label: L('Trang chủ', 'Home') },
+  { k: 'chat', ico: '💬', label: L('Trò chuyện', 'Chat') },
+  { k: 'transactions', ico: '🧾', label: L('Giao dịch', 'Transactions') },
+  { k: 'insights', ico: '🔔', label: L('Cảnh báo', 'Alerts'), badge: true },
+  { g: L('Tiền của tôi', 'My money') },
+  { k: 'accounts', ico: '🏦', label: L('Tài khoản', 'Accounts') },
+  { k: 'funds', ico: '🧺', label: L('Quỹ & phân bổ', 'Funds') },
+  { k: 'budgets', ico: '🎛', label: L('Ngân sách', 'Budgets') },
+  { k: 'goals', ico: '🎯', label: L('Mục tiêu', 'Goals') },
+  { g: L('Tăng trưởng', 'Growth') },
+  { k: 'income', ico: '💼', label: L('Nguồn thu', 'Income') },
+  { k: 'investments', ico: '📈', label: L('Đầu tư', 'Investments') },
+  { k: 'debts', ico: '💳', label: L('Nợ vay', 'Debts') },
+  { k: 'currency', ico: '💱', label: L('Tiền tệ & chuyển tiền', 'Currencies') },
+  { k: 'fire', ico: '🔥', label: L('Tự do tài chính', 'Financial freedom') },
+  { g: L('Cố vấn', 'Advisor') },
+  { k: 'advisor', ico: '🧭', label: L('Cố vấn', 'Advisor') },
+  { k: 'ailog', ico: '🧠', label: L('AI đã làm gì', 'AI activity') },
+  { k: 'automation', ico: '⚡', label: L('Tự động hoá', 'Automation') },
+  { k: 'settings', ico: '⚙️', label: L('Cài đặt', 'Settings') },
 ];
 
 const PAGES = NAV.filter((n) => n.k);
-const TITLE = { ...Object.fromEntries(PAGES.map((n) => [n.k, n.label])), more: 'Thêm' };
+const TITLE = { ...Object.fromEntries(PAGES.map((n) => [n.k, n.label])), more: L('Thêm', 'More') };
 // Thanh dưới trên điện thoại: 5 mục, Trò chuyện ở giữa.
 const BOTTOM = [
-  { k: 'dashboard', label: 'Trang chủ', Icon: IconHome },
-  { k: 'transactions', label: 'Giao dịch', Icon: IconList },
-  { k: 'chat', label: 'Trò chuyện', Icon: IconChat },
-  { k: 'insights', label: 'Cảnh báo', Icon: IconBell, badge: true },
-  { k: 'more', label: 'Thêm', Icon: IconGrid },
+  { k: 'dashboard', label: L('Trang chủ', 'Home'), Icon: IconHome },
+  { k: 'transactions', label: L('Giao dịch', 'Transactions'), Icon: IconList },
+  { k: 'chat', label: L('Trò chuyện', 'Chat'), Icon: IconChat },
+  { k: 'insights', label: L('Cảnh báo', 'Alerts'), Icon: IconBell, badge: true },
+  { k: 'more', label: L('Thêm', 'More'), Icon: IconGrid },
 ];
 const MORE_PAGES = new Set(['accounts', 'funds', 'budgets', 'goals', 'income', 'investments', 'debts', 'currency', 'fire', 'advisor', 'ailog', 'automation', 'settings', 'more']);
 
@@ -108,7 +109,7 @@ export default function App() {
   useEffect(() => watchSystemTheme(() => setTheme((t) => t)), []);
 
   const refresh = useCallback(() => {
-    api.get('/dashboard').then((r) => {
+    (EN ? api.post('/lang/en').catch(() => {}) : Promise.resolve()).then(() => api.get('/dashboard')).then((r) => {
       if (setBaseCurrency(r.base_currency || r.profile?.currency)) setCurKey((k) => k + 1);
       setD(r);
     }).catch((e) => setErr(e.message));
@@ -320,7 +321,7 @@ export default function App() {
   if (!auth) {
     return (
       <div className="lock">
-        <div className="lock-box"><div className="lock-logo">F</div><p className="muted">Đang mở FinMate…</p></div>
+        <div className="lock-box"><div className="lock-logo">F</div><p className="muted">{L('Đang mở FinMate…', 'Opening FinMate…')}</p></div>
       </div>
     );
   }
@@ -355,6 +356,7 @@ export default function App() {
           <button className="tag warn" style={{ border: 0, cursor: 'pointer' }} onClick={() => setTab('settings')}
             title="Sổ trên máy này và trên máy chủ cùng có thay đổi. Vào Cài đặt để chọn giữ bản nào.">⇅ Lệch đồng bộ</button>
         )}
+        <button className="btn ghost sm" onClick={switchLang} aria-label={L('Switch to English', 'Chuyển sang tiếng Việt')}>{EN ? 'VI' : 'EN'}</button>
         <button className="btn ghost icon" onClick={() => setCmd(true)} aria-label="Tìm nhanh"><IconSearch /></button>
         <button className="btn ghost icon" onClick={cycleTheme} aria-label={THEME_LABEL[theme]} title={THEME_LABEL[theme]}>{THEME_ICON[theme]}</button>
       </header>
@@ -362,12 +364,12 @@ export default function App() {
       <aside className="sidebar">
         <div className="brand">
           <span className="logo">F</span>
-          <div>FinMate<small>Cố vấn tài chính của bạn</small></div>
+          <div>FinMate<small>{L('Cố vấn tài chính của bạn', 'Your money assistant')}</small></div>
         </div>
 
         <button className="navbtn" onClick={() => setCmd(true)} style={{ marginBottom: 4 }}>
           <span className="ico"><IconSearch width={18} height={18} /></span>
-          <span>Tìm nhanh</span>
+          <span>{L('Tìm nhanh', 'Quick search')}</span>
           <span style={{ marginLeft: 'auto', fontSize: 11, opacity: .8 }}><kbd>Ctrl</kbd> <kbd>K</kbd></span>
         </button>
 
@@ -382,8 +384,9 @@ export default function App() {
           )))}
 
         <div className="sb-foot">
+          <button className="btn ghost sm" style={{ width: '100%', marginBottom: 6 }} onClick={switchLang}>{EN ? 'Tiếng Việt' : 'English'}</button>
           <div className="card" style={{ padding: 14 }}>
-            <div className="mini">Tài sản ròng</div>
+            <div className="mini">{L('Tài sản ròng', 'Net worth')}</div>
             <div style={{ fontWeight: 750, fontSize: 18, fontVariantNumeric: 'tabular-nums', letterSpacing: '-.02em' }}>{d ? short(d.net_worth?.net) : '—'}</div>
             <div className="row" style={{ marginTop: 10, gap: 6 }}>
               <button className="btn ghost sm" style={{ flex: 1 }} onClick={cycleTheme} title={THEME_LABEL[theme]}>{THEME_ICON[theme]} {THEME_LABEL[theme]}</button>
@@ -404,7 +407,10 @@ export default function App() {
           </div>
         )}
         {err && <div className="toast" onClick={() => setErr(null)} role="alert">⚠️ {err}</div>}
-        <Fragment key={`${curKey}-${tab}`}><div className="page-fade">{page()}</div></Fragment>
+        <Fragment key={`${curKey}-${tab}`}><div className="page-fade">
+          {EN && !['dashboard', 'chat', 'transactions', 'more'].includes(tab) && <div className="offline-bar">This page is not translated yet; it is shown in Vietnamese.</div>}
+          {page()}
+        </div></Fragment>
       </main>
 
       <nav className="botnav">

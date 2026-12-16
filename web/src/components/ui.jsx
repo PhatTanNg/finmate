@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { L } from '../lib/i18n.js';
 import { short, fmt, mdToHtml, vnDate } from '../lib/format.js';
 
 export const Card = ({ title, children, right, className = '' }) => (
@@ -170,7 +171,7 @@ export function LineChart({ series = [], height = 170, color = 'var(--acc)', fil
 }
 
 export function BarChart({ items = [], height = 190 }) {
-  if (!items.length) return <Empty>Chưa có dữ liệu</Empty>;
+  if (!items.length) return <Empty>{L('Chưa có dữ liệu', 'No data yet')}</Empty>;
   const max = Math.max(...items.map((i) => Math.max(Math.abs(i.a || 0), Math.abs(i.b || 0))), 1);
   return (
     <div>
@@ -197,7 +198,7 @@ const PALETTE = ['#5b8cff', '#7c5cff', '#2fd58a', '#ffc44d', '#ff6b6b', '#39c5ff
 
 export function Donut({ items = [], size = 168, unit = 'đ' }) {
   const total = items.reduce((s, i) => s + Math.abs(Number(i.value) || 0), 0);
-  if (!total) return <Empty>Chưa có dữ liệu</Empty>;
+  if (!total) return <Empty>{L('Chưa có dữ liệu', 'No data yet')}</Empty>;
   const r = 62, c = 2 * Math.PI * r;
   let off = 0;
   return (

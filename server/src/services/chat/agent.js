@@ -281,7 +281,7 @@ function summarizeArgs(args = {}) {
  *          null nghĩa là agent không dùng được -> tầng trên lùi về bộ luật.
  */
 export async function runAgent(message, history, {
-  onboarding = false, source = 'chat', allow = null, image = null, images = null, onEvent = null,
+  onboarding = false, source = 'chat', allow = null, image = null, images = null, onEvent = null, lang = 'vi',
 } = {}) {
   if (!agentEnabled()) return null;
   const emit = (ev) => { try { onEvent?.(ev); } catch { /* người nghe lỗi không được làm hỏng lượt chat */ } };
@@ -317,6 +317,7 @@ export async function runAgent(message, history, {
       ];
   const messages = [
     ...systemMessages(onboarding),
+    ...(lang === 'en' ? [{ role: 'system', content: 'The user reads English. Reply in English only.' }] : []),
     ...toMessages(history),
     { role: 'user', content: userContent },
   ];

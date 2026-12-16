@@ -1,15 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { L, catName } from '../lib/i18n.js';
 import { api } from '../lib/api.js';
 import { Empty, Loading, Money, Modal, Form } from '../components/ui.jsx';
 import { vnDate, short, baseCurrency, toMinor, toMajor, CURRENCIES } from '../lib/format.js';
 
-const KINDS = [['', 'Tất cả'], ['expense', 'Chi'], ['income', 'Thu'], ['transfer', 'Chuyển']];
+const KINDS = [['', L('Tất cả', 'All')], ['expense', L('Chi', 'Out')], ['income', L('Thu', 'In')], ['transfer', L('Chuyển', 'Transfer')]];
 
 function dayLabel(iso) {
   const today = new Date().toISOString().slice(0, 10);
   const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  if (iso === today) return 'Hôm nay';
-  if (iso === y) return 'Hôm qua';
+  if (iso === today) return L('Hôm nay', 'Today');
+  if (iso === y) return L('Hôm qua', 'Yesterday');
   return vnDate(iso);
 }
 
@@ -62,15 +63,15 @@ export default function Transactions({ onRefresh }) {
 
   if (!data) return <Loading />;
 
-  const catOptions = [{ value: '', label: '— Chưa phân loại —' }, ...cats.map((c) => ({ value: String(c.id), label: `${c.icon || ''} ${c.name} (${c.kind === 'income' ? 'thu' : 'chi'})` }))];
-  const accOptions = [{ value: '', label: '— Không —' }, ...accounts.map((a) => ({ value: String(a.id), label: a.name }))];
+  const catOptions = [{ value: '', label: L('— Chưa phân loại —', '— Uncategorised —') }, ...cats.map((c) => ({ value: String(c.id), label: `${c.icon || ''} ${catName(c.name)} (${c.kind === 'income' ? L('thu', 'in') : L('chi', 'out')})` }))];
+  const accOptions = [{ value: '', label: L('— Không —', '— None —') }, ...accounts.map((a) => ({ value: String(a.id), label: a.name }))];
 
   async function save(v) {
     const code = v.currency || accounts.find((a) => String(a.id) === String(v.account_id))?.currency || baseCurrency();
     const body = { ...v, currency: code, amount: toMinor(v.amount, code), category_id: v.category_id ? Number(v.category_id) : null, account_id: v.account_id ? Number(v.account_id) : null };
     if (v.type === 'transfer') {
-      if (!v.counter_account_id) { alert('Chuyển khoản cần chọn tài khoản nhận, nếu không số tiền sẽ bị trừ mà không vào đâu cả.'); return; }
-      if (String(v.counter_account_id) === String(v.account_id)) { alert('Tài khoản gửi và nhận không được trùng nhau.'); return; }
+      if (!v.counter_account_id) { alert(L('Chuyển khoản cần chọn tài khoản nhận, nếu không số tiền sẽ bị trừ mà không vào đâu cả.', 'Choose the account the transfer goes to.')); return; }
+      if (String(v.counter_account_id) === String(v.account_id)) { alert(L('Tài khoản gửi và nhận không được trùng nhau.', 'The two accounts must be different.')); return; }
       body.counter_account_id = Number(v.counter_account_id);
     } else {
       delete body.counter_account_id;
@@ -80,20 +81,20 @@ export default function Transactions({ onRefresh }) {
     setEdit(null); setAdding(false); load(); onRefresh?.();
   }
   async function del(id) {
-    if (!confirm('Xoá giao dịch này?')) return;
+    if (!confirm(L('Xoá giao dịch này?', 'Delete this transaction?'))) return;
     await api.del(`/transactions/${id}`); setEdit(null); load(); onRefresh?.();
   }
 
   const fields = [
-    { k: 'type', label: 'Loại', type: 'select', options: [{ value: 'expense', label: 'Chi' }, { value: 'income', label: 'Thu' }, { value: 'transfer', label: 'Chuyển khoản' }], def: 'expense' },
-    { k: 'amount', label: 'Số tiền', type: 'number' },
-    { k: 'currency', label: 'Đồng tiền', type: 'select', options: Object.values(CURRENCIES).map((c) => ({ value: c.code, label: `${c.flag} ${c.code}` })), def: edit?.currency || baseCurrency() },
-    { k: 'date', label: 'Ngày', type: 'date', def: new Date().toISOString().slice(0, 10) },
-    { k: 'account_id', label: 'Tài khoản', type: 'select', options: accOptions },
-    { k: 'counter_account_id', label: 'Chuyển đến tài khoản', type: 'select', options: [{ value: '', label: '— Chọn tài khoản nhận —' }, ...accounts.map((a) => ({ value: String(a.id), label: `${a.name} (${a.currency})` }))], when: (v) => v.type === 'transfer' },
-    { k: 'category_id', label: 'Danh mục', type: 'select', options: catOptions, when: (v) => v.type !== 'transfer' },
-    { k: 'merchant', label: 'Nơi chi/nguồn thu' },
-    { k: 'note', label: 'Ghi chú', full: true },
+    { k: 'type', label: L('Loại', 'Type'), type: 'select', options: [{ value: 'expense', label: L('Chi', 'Out') }, { value: 'income', label: L('Thu', 'In') }, { value: 'transfer', label: L('Chuyển khoản', 'Transfer') }], def: 'expense' },
+    { k: 'amount', label: L('Số tiền', 'Amount'), type: 'number' },
+    { k: 'currency', label: L('Đồng tiền', 'Currency'), type: 'select', options: Object.values(CURRENCIES).map((c) => ({ value: c.code, label: `${c.flag} ${c.code}` })), def: edit?.currency || baseCurrency() },
+    { k: 'date', label: L('Ngày', 'Date'), type: 'date', def: new Date().toISOString().slice(0, 10) },
+    { k: 'account_id', label: L('Tài khoản', 'Account'), type: 'select', options: accOptions },
+    { k: 'counter_account_id', label: L('Chuyển đến tài khoản', 'To account'), type: 'select', options: [{ value: '', label: L('— Chọn tài khoản nhận —', '— Choose account —') }, ...accounts.map((a) => ({ value: String(a.id), label: `${a.name} (${a.currency})` }))], when: (v) => v.type === 'transfer' },
+    { k: 'category_id', label: L('Danh mục', 'Category'), type: 'select', options: catOptions, when: (v) => v.type !== 'transfer' },
+    { k: 'merchant', label: L('Nơi chi/nguồn thu', 'Shop or source') },
+    { k: 'note', label: L('Ghi chú', 'Note'), full: true },
   ];
 
   const needReview = data.filter((t) => t.needs_review).length;
@@ -102,18 +103,18 @@ export default function Transactions({ onRefresh }) {
     <>
       <div className="page-h">
         <div>
-          <h1>Giao dịch</h1>
-          <p>{data.length} giao dịch{needReview ? ` · ${needReview} cần xem lại` : ''} — phần lớn ghi tự động từ ngân hàng hoặc qua chat</p>
+          <h1>{L('Giao dịch', 'Transactions')}</h1>
+          <p>{data.length} {L('giao dịch', 'transactions')}{needReview ? ` · ${needReview} ${L('cần xem lại', 'to review')}` : ''}</p>
         </div>
-        <button className="btn primary hide-m" onClick={() => setAdding(true)}>+ Thêm</button>
+        <button className="btn primary hide-m" onClick={() => setAdding(true)}>{L('+ Thêm', '+ Add')}</button>
       </div>
 
       <div className="row wrap" style={{ marginBottom: 12, gap: 8 }}>
-        <input className="inp" style={{ flex: '1 1 200px', maxWidth: 360 }} placeholder="Tìm nơi chi, ghi chú…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="inp" style={{ flex: '1 1 200px', maxWidth: 360 }} placeholder={L('Tìm nơi chi, ghi chú…', 'Search shop or note…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="seg">
           {KINDS.map(([v, l]) => <button key={v} className={kind === v ? 'on' : ''} onClick={() => setKind(v)}>{l}</button>)}
         </div>
-        {needReview > 0 && <button className={`chip ${review ? 'on' : ''}`} onClick={() => setReview(!review)}>Cần xem lại · {needReview}</button>}
+        {needReview > 0 && <button className={`chip ${review ? 'on' : ''}`} onClick={() => setReview(!review)}>{L('Cần xem lại', 'To review')} · {needReview}</button>}
       </div>
 
       <div className="card pad0">
@@ -125,9 +126,9 @@ export default function Transactions({ onRefresh }) {
                 <div key={t.id} className="item tap" onClick={() => setEdit(t)} role="button" tabIndex={0}>
                   <div className="ic">{t.category_icon || (t.type === 'income' ? '💰' : t.type === 'transfer' ? '🔁' : '💸')}</div>
                   <div style={{ minWidth: 0 }}>
-                    <div className="t">{t.merchant || t.note || t.category_name || 'Giao dịch'}{t.needs_review ? <span className="tag warn" style={{ marginLeft: 6 }}>cần xem</span> : null}</div>
+                    <div className="t">{t.merchant || t.note || catName(t.category_name) || L('Giao dịch', 'Transaction')}{t.needs_review ? <span className="tag warn" style={{ marginLeft: 6 }}>{L('cần xem', 'review')}</span> : null}</div>
                     <div className="s">
-                      {t.category_name || (t.type === 'transfer' ? 'Chuyển khoản' : 'Chưa phân loại')}
+                      {catName(t.category_name) || (t.type === 'transfer' ? L('Chuyển khoản', 'Transfer') : L('Chưa phân loại', 'Uncategorised'))}
                       {t.account_name ? ` · ${t.account_name}` : ''}
                       {t.source && t.source !== 'manual' ? ` · ${t.source}` : ''}
                       {/* Chỉ ghi tên người KHÁC. Gắn "bạn" vào mọi dòng của chính
@@ -145,7 +146,7 @@ export default function Transactions({ onRefresh }) {
             </div>
           </div>
         ))}
-        {!rows.length && <Empty>Không có giao dịch nào khớp.</Empty>}
+        {!rows.length && <Empty>{L('Không có giao dịch nào khớp.', 'No matching transactions.')}</Empty>}
       </div>
 
       <button className="fab" onClick={() => setAdding(true)} aria-label="Thêm giao dịch">＋</button>

@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { L, EN, LANG } from '../lib/i18n.js';
 import { api } from '../lib/api.js';
 import { Md } from '../components/ui.jsx';
 
-const DEFAULT_QUICK = [
+const DEFAULT_QUICK = EN
+  ? ['lunch 12.50', 'coffee 4', 'salary 2600', 'How much did I spend this month?', 'What is my balance?']
+  : [
   'Tình hình tài chính của mình',
   'Tháng này tiêu bao nhiêu?',
   'Bao giờ mình tự do tài chính?',
@@ -82,7 +85,7 @@ const doing = (name, args = {}) => {
 // mới bị máy chủ từ chối.
 const MAX_SHOTS = 10;
 
-const THINKING = ['Đang đọc dữ liệu của bạn…', 'Đang tra số liệu…', 'Đang tính toán…', 'Sắp xong rồi…'];
+const THINKING = [L('Đang đọc dữ liệu của bạn…', 'Reading your data…'), L('Đang tra số liệu…', 'Looking up figures…'), L('Đang tính toán…', 'Calculating…'), L('Sắp xong rồi…', 'Almost done…')];
 
 /** Thu nhỏ ảnh trước khi gửi: ảnh chụp điện thoại 4-8MB là thừa cho việc đọc số trên hoá đơn. */
 function shrinkImage(file, max = 1600, quality = 0.85) {
@@ -187,7 +190,7 @@ export default function Chat({ onRefresh, offline = false }) {
     } else if (ev === 'tool_done') {
       setSteps((s) => s.map((x, i) => (i === s.length - 1 ? { ...x, on: false, ok: data.ok, error: data.error } : x)));
     } else if (ev === 'thinking' && data.step > 0) {
-      setSteps((s) => [...s.map((x) => ({ ...x, on: false })), { key: `think-${data.step}`, label: 'Đang soạn câu trả lời…', on: true, think: true }]);
+      setSteps((s) => [...s.map((x) => ({ ...x, on: false })), { key: `think-${data.step}`, label: L('Đang soạn câu trả lời…', 'Writing the answer…'), on: true, think: true }]);
     }
   }
 
@@ -203,7 +206,7 @@ export default function Chat({ onRefresh, offline = false }) {
     setBusy(true);
     setSteps([]);
     try {
-      const body = { message: content, ...(images.length ? { images } : {}), ...(offline ? { offline: true } : {}) };
+      const body = { lang: LANG, message: content, ...(images.length ? { images } : {}), ...(offline ? { offline: true } : {}) };
       let r;
       try {
         r = await api.chatStream(body, onEvent);
@@ -279,10 +282,10 @@ export default function Chat({ onRefresh, offline = false }) {
 
   const hint = useMemo(
     () => (offline
-      ? '📴 Đang ngoại tuyến — bộ luật trả lời: ghi chi tiêu, hỏi số liệu, tạo mục tiêu vẫn được; đọc ảnh hoá đơn cần mạng.'
+      ? L('📴 Đang ngoại tuyến — bộ luật trả lời: ghi chi tiêu, hỏi số liệu, tạo mục tiêu vẫn được; đọc ảnh hoá đơn cần mạng.', '📴 Offline: the built-in rules still log and answer.')
       : onboarding
-        ? 'Đang làm quen — cứ trả lời tự nhiên như nhắn tin nhé.'
-        : 'Nhắn tự nhiên: ghi chi tiêu, hỏi số liệu, đặt mục tiêu, xin lời khuyên. Hoặc chụp hoá đơn 📷.'),
+        ? L('Đang làm quen — cứ trả lời tự nhiên như nhắn tin nhé.', 'Getting to know you.')
+        : L('Nhắn tự nhiên: ghi chi tiêu, hỏi số liệu, đặt mục tiêu, xin lời khuyên. Hoặc chụp hoá đơn 📷.', 'Type it like a text: “lunch 12.50”, “salary 2600”, or ask what you spent.')),
     [onboarding, offline],
   );
 
@@ -290,7 +293,7 @@ export default function Chat({ onRefresh, offline = false }) {
     <div className="chat">
       <div className="page-h chat-h">
         <div>
-          <h1>Cố vấn tài chính</h1>
+          <h1>{L('Cố vấn tài chính', 'Money assistant')}</h1>
           <p>{hint}</p>
         </div>
         <button className="btn sm ghost" onClick={restart} title="Bắt đầu lại cuộc trò chuyện">↻</button>
@@ -300,10 +303,10 @@ export default function Chat({ onRefresh, offline = false }) {
           {ai.enabled
             ? (ai.trang_thai?.loi_gan_nhat
               ? <>⚠️ AI <b>{ai.model}</b> đang lỗi: <code>{String(ai.trang_thai.loi_gan_nhat).slice(0, 110)}</code>{' '}
-                <button className="lnk" onClick={() => { location.hash = 'settings'; }}>Kiểm tra key</button></>
+                <button className="lnk" onClick={() => { location.hash = 'settings'; }}>{L('Kiểm tra key', 'Check key')}</button></>
               : <>🤖 Cố vấn AI đang bật · <b>{ai.model}</b></>)
-            : <>📐 Đang trả lời bằng <b>bộ luật</b> — chưa có key AI được lưu.{' '}
-              <button className="lnk" onClick={() => { location.hash = 'settings'; }}>Dán key trong Cài đặt</button></>}
+            : <>📐 {L('Đang trả lời bằng', 'Answering with')} <b>{L('bộ luật', 'built-in rules')}</b> — {L('chưa có key AI được lưu.', 'no AI key saved.')}{' '}
+              <button className="lnk" onClick={() => { location.hash = 'settings'; }}>{L('Dán key trong Cài đặt', 'Add a key in Settings')}</button></>}
         </div>
       )}
 
@@ -311,8 +314,8 @@ export default function Chat({ onRefresh, offline = false }) {
         {loaded && messages.length === 0 && (
           <div className="chat-empty">
             <div className="chat-empty-ic">💬</div>
-            <b>Chào bạn!</b>
-            <p>Mình là cố vấn tài chính riêng của bạn. Kể mình nghe bạn đang tiêu gì, kiếm được bao nhiêu, hay đang lo điều gì về tiền bạc.</p>
+            <b>{L('Chào bạn!', 'Hi!')}</b>
+            <p>{L('Mình là cố vấn tài chính riêng của bạn. Kể mình nghe bạn đang tiêu gì, kiếm được bao nhiêu, hay đang lo điều gì về tiền bạc.', 'Tell me what you spend and earn, and I keep the books.')}</p>
           </div>
         )}
 
@@ -349,8 +352,8 @@ export default function Chat({ onRefresh, offline = false }) {
                             <div className="t">{prop.tieu_de}</div>
                             {prop.hanh_dong?.length > 1 && <div className="s">{prop.hanh_dong.length} bước, làm một lượt — hoàn tác được cả cụm.</div>}
                             <div className="btns">
-                              <button className="btn primary sm" onClick={() => decide(pid, true)}>Đồng ý, làm đi</button>
-                              <button className="btn sm" onClick={() => decide(pid, false)}>Bỏ qua</button>
+                              <button className="btn primary sm" onClick={() => decide(pid, true)}>{L('Đồng ý, làm đi', 'Yes, do it')}</button>
+                              <button className="btn sm" onClick={() => decide(pid, false)}>{L('Bỏ qua', 'Skip')}</button>
                             </div>
                           </div>
                         </div>
@@ -446,7 +449,7 @@ export default function Chat({ onRefresh, offline = false }) {
             className="inp"
             rows={1}
             enterKeyHint="send"
-            placeholder={shots.length ? `Ghi chú thêm cho ${shots.length > 1 ? `${shots.length} ảnh` : 'ảnh'} (không bắt buộc)…` : 'Nhắn cho cố vấn của bạn…'}
+            placeholder={shots.length ? `Ghi chú thêm cho ${shots.length > 1 ? `${shots.length} ảnh` : 'ảnh'} (không bắt buộc)…` : L('Nhắn cho cố vấn của bạn…', 'Try “lunch 12.50”')}
             value={text}
             onChange={(e) => { setText(e.target.value); grow(e.target); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
