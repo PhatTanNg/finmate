@@ -146,7 +146,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
 
 .page-fade { animation: pageIn .24s var(--ease); flex: 1 0 auto; }
 .page-fade:has(> .chat) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
-.page-fade > .chat { flex: 1; min-height: 0; }
+.page-fade > .chat { flex: 1; min-height: 0; width: 100%; min-width: 0; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .grid { display: grid; gap: 14px; }
