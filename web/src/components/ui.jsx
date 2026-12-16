@@ -72,7 +72,7 @@ export function Modal({ title, onClose, children }) {
   return (
     <div className="modal-bg" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={title}>
-        <div className="between"><h2>{title}</h2><button className="btn sm ghost" onClick={onClose} aria-label="Đóng">✕</button></div>
+        <div className="between"><h2>{title}</h2><button className="btn sm ghost" onClick={onClose} aria-label={L('Đóng', 'Close')}>✕</button></div>
         {children}
       </div>
     </div>
@@ -80,7 +80,7 @@ export function Modal({ title, onClose, children }) {
 }
 
 /** Form động sinh từ mô tả field. */
-export function Form({ fields, initial = {}, submit = 'Lưu', onSubmit, onCancel }) {
+export function Form({ fields, initial = {}, submit = L('Lưu', 'Save'), onSubmit, onCancel }) {
   const [v, setV] = useState(() => {
     const o = { ...initial };
     for (const f of fields) if (o[f.k] === undefined) o[f.k] = f.def ?? '';
@@ -106,7 +106,7 @@ export function Form({ fields, initial = {}, submit = 'Lưu', onSubmit, onCancel
         ))}
       </div>
       <div className="row" style={{ marginTop: 16, justifyContent: 'flex-end' }}>
-        {onCancel && <button type="button" className="btn" onClick={onCancel}>Huỷ</button>}
+        {onCancel && <button type="button" className="btn" onClick={onCancel}>{L('Huỷ', 'Cancel')}</button>}
         <button className="btn primary" type="submit">{submit}</button>
       </div>
     </form>
@@ -117,7 +117,7 @@ export function Form({ fields, initial = {}, submit = 'Lưu', onSubmit, onCancel
 
 export function LineChart({ series = [], height = 170, color = 'var(--acc)', fill = true, labels = [] }) {
   const data = series.map((n) => Number(n) || 0);
-  if (data.length < 2) return <Empty>Chưa đủ dữ liệu</Empty>;
+  if (data.length < 2) return <Empty>{L('Chưa đủ dữ liệu', 'Not enough data yet')}</Empty>;
   const w = 600, h = height, pad = 8;
   const min = Math.min(...data, 0), max = Math.max(...data, 1);
   const x = (i) => pad + (i * (w - pad * 2)) / (data.length - 1);
@@ -212,7 +212,7 @@ export function Donut({ items = [], size = 168, unit = 'đ' }) {
             return el;
           })}
         </g>
-        <text x="80" y="76" textAnchor="middle" fontSize="11" fill="var(--dim)">Tổng</text>
+        <text x="80" y="76" textAnchor="middle" fontSize="11" fill="var(--dim)">{L('Tổng', 'Total')}</text>
         <text x="80" y="94" textAnchor="middle" fontSize="17" fontWeight="700" fill="var(--txt)">{unit === 'đ' ? short(total) : total}</text>
       </svg>
       <div style={{ flex: 1, minWidth: 150 }}>

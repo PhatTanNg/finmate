@@ -771,7 +771,7 @@ router.post('/chat/stream', async (req, res) => {
     res.end();
   }
 });
-router.post('/lang/en', wrap(async (req, res) => {
+router.post('/chat/english', wrap(async (req, res) => {
   setupEnglish();
   ok(res, {});
 }));

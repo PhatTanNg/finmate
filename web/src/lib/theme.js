@@ -1,3 +1,4 @@
+import { L } from './i18n.js';
 const KEY = 'finmate.theme';
 
 /** Chủ đề đang áp dụng: 'dark' | 'light' | 'auto'. */
@@ -40,4 +41,4 @@ export function watchSystemTheme(cb) {
 
 export const NEXT_THEME = { light: 'dark', dark: 'auto', auto: 'light' };
 export const THEME_ICON = { dark: '🌙', light: '☀️', auto: '🌗' };
-export const THEME_LABEL = { dark: 'Chủ đề tối', light: 'Chủ đề sáng', auto: 'Theo hệ thống' };
+export const THEME_LABEL = { dark: L('Chủ đề tối', 'Dark theme'), light: L('Chủ đề sáng', 'Light theme'), auto: L('Theo hệ thống', 'System theme') };

@@ -109,7 +109,7 @@ export default function App() {
   useEffect(() => watchSystemTheme(() => setTheme((t) => t)), []);
 
   const refresh = useCallback(() => {
-    (EN ? api.post('/lang/en').catch(() => {}) : Promise.resolve()).then(() => api.get('/dashboard')).then((r) => {
+    (EN ? api.post('/chat/english').catch(() => {}) : Promise.resolve()).then(() => api.get('/dashboard')).then((r) => {
       if (setBaseCurrency(r.base_currency || r.profile?.currency)) setCurKey((k) => k + 1);
       setD(r);
     }).catch((e) => setErr(e.message));
@@ -268,8 +268,8 @@ export default function App() {
       if (n.g) { group = n.g; continue; }
       out.push({ id: `go:${n.k}`, ico: n.ico, label: n.label, group, run: () => setTab(n.k) });
     }
-    out.push({ id: 'theme', ico: THEME_ICON[theme], label: `Đổi chủ đề (đang: ${THEME_LABEL[theme]})`, group: 'Giao diện', hint: 'theme sang toi dark light', run: cycleTheme });
-    out.push({ id: 'reload', ico: '↻', label: 'Tải lại số liệu', group: 'Giao diện', hint: 'refresh cap nhat', run: refresh });
+    out.push({ id: 'theme', ico: THEME_ICON[theme], label: `${L('Đổi chủ đề (đang:', 'Change theme (now:')} ${THEME_LABEL[theme]})`, group: L('Giao diện', 'Appearance'), hint: 'theme sang toi dark light', run: cycleTheme });
+    out.push({ id: 'reload', ico: '↻', label: L('Tải lại số liệu', 'Reload figures'), group: L('Giao diện', 'Appearance'), hint: 'refresh cap nhat', run: refresh });
     return out;
   }, [theme, refresh]);
 
@@ -345,19 +345,19 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <button className="avatar" onClick={() => setTab('more')} aria-label="Hồ sơ và cài đặt" style={{ border: 0, cursor: 'pointer' }}>{initial}</button>
+        <button className="avatar" onClick={() => setTab('more')} aria-label={L('Hồ sơ và cài đặt', 'Profile and settings')} style={{ border: 0, cursor: 'pointer' }}>{initial}</button>
         <div className="tb-title">{TITLE[tab] || 'FinMate'}</div>
-        {offline && <span className="tag warn" title="Không có internet. Mọi tính năng vẫn dùng được; cố vấn AI tạm nghỉ, bộ luật trả lời thay.">📴 Ngoại tuyến</span>}
+        {offline && <span className="tag warn" title={L('Không có internet. Mọi tính năng vẫn dùng được; cố vấn AI tạm nghỉ, bộ luật trả lời thay.', 'No internet. Everything still works; the built-in rules answer instead of AI.')}>📴 {L('Ngoại tuyến', 'Offline')}</span>}
         {cho > 0 && (
           <button className="tag warn" style={{ border: 0, cursor: 'pointer' }} onClick={() => setTab('settings')}
-            title="Những việc ghi lúc mất mạng đang chờ gửi lên máy chủ. Bấm để xem.">⏳ {cho} chờ gửi</button>
+            title={L('Những việc ghi lúc mất mạng đang chờ gửi lên máy chủ. Bấm để xem.', 'Changes made offline are waiting to be sent. Tap to view.')}>⏳ {cho} {L('chờ gửi', 'pending')}</button>
         )}
         {lechDongBo && (
           <button className="tag warn" style={{ border: 0, cursor: 'pointer' }} onClick={() => setTab('settings')}
-            title="Sổ trên máy này và trên máy chủ cùng có thay đổi. Vào Cài đặt để chọn giữ bản nào.">⇅ Lệch đồng bộ</button>
+            title={L('Sổ trên máy này và trên máy chủ cùng có thay đổi. Vào Cài đặt để chọn giữ bản nào.', 'This device and the server both changed. Open Settings to choose.')}>⇅ {L('Lệch đồng bộ', 'Out of sync')}</button>
         )}
         <button className="btn ghost sm" onClick={switchLang} aria-label={L('Switch to English', 'Chuyển sang tiếng Việt')}>{EN ? 'VI' : 'EN'}</button>
-        <button className="btn ghost icon" onClick={() => setCmd(true)} aria-label="Tìm nhanh"><IconSearch /></button>
+        <button className="btn ghost icon" onClick={() => setCmd(true)} aria-label={L('Tìm nhanh', 'Quick search')}><IconSearch /></button>
         <button className="btn ghost icon" onClick={cycleTheme} aria-label={THEME_LABEL[theme]} title={THEME_LABEL[theme]}>{THEME_ICON[theme]}</button>
       </header>
 
@@ -391,19 +391,19 @@ export default function App() {
             <div className="row" style={{ marginTop: 10, gap: 6 }}>
               <button className="btn ghost sm" style={{ flex: 1 }} onClick={cycleTheme} title={THEME_LABEL[theme]}>{THEME_ICON[theme]} {THEME_LABEL[theme]}</button>
             </div>
-            {auth.pinSet && <button className="btn ghost sm" style={{ marginTop: 4, width: '100%' }} onClick={lock}>🔒 Khoá app</button>}
+            {auth.pinSet && <button className="btn ghost sm" style={{ marginTop: 4, width: '100%' }} onClick={lock}>🔒 {L('Khoá app', 'Lock app')}</button>}
           </div>
         </div>
       </aside>
 
       <main className="main">
-        {offline && <div className="offline-bar">📴 Không có internet — mọi tính năng vẫn dùng được, cố vấn AI tạm nghỉ và bộ luật trả lời thay.</div>}
+        {offline && <div className="offline-bar">{L('📴 Không có internet — mọi tính năng vẫn dùng được, cố vấn AI tạm nghỉ và bộ luật trả lời thay.', '📴 No internet: everything still works and the built-in rules answer.')}</div>}
         {/* Ghi lúc mất mạng thì việc nằm lại trong máy. Phải nói ra ở chỗ dễ
             thấy nhất: người vừa bấm Lưu cần biết ngay là nó chưa lên sổ, chứ
             không phải mở Cài đặt mới biết. */}
         {cho > 0 && (
           <div className="offline-bar" style={{ cursor: 'pointer' }} onClick={() => setTab('settings')}>
-            ⏳ {cho} việc ghi lúc mất mạng đang chờ gửi — {offline ? 'sẽ tự gửi khi có mạng lại' : 'app đang gửi'}. Bấm để xem.
+            ⏳ {cho} {L('việc ghi lúc mất mạng đang chờ gửi —', 'offline changes waiting —')} {offline ? L('sẽ tự gửi khi có mạng lại', 'they will send when you are back online') : L('app đang gửi', 'sending now')}. {L('Bấm để xem.', 'Tap to view.')}
           </div>
         )}
         {err && <div className="toast" onClick={() => setErr(null)} role="alert">⚠️ {err}</div>}

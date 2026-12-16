@@ -134,7 +134,7 @@ export default function Transactions({ onRefresh }) {
                       {/* Chỉ ghi tên người KHÁC. Gắn "bạn" vào mọi dòng của chính
                           mình thì màn hình đầy chữ thừa mà không thêm tin gì. */}
                       {nguoi && t.created_by && t.created_by !== toi
-                        ? ` · ${nguoi[t.created_by] || 'người khác'}` : ''}
+                        ? ` · ${nguoi[t.created_by] || L('người khác', 'someone else')}` : ''}
                     </div>
                   </div>
                   <div className="amt">
@@ -149,10 +149,10 @@ export default function Transactions({ onRefresh }) {
         {!rows.length && <Empty>{L('Không có giao dịch nào khớp.', 'No matching transactions.')}</Empty>}
       </div>
 
-      <button className="fab" onClick={() => setAdding(true)} aria-label="Thêm giao dịch">＋</button>
+      <button className="fab" onClick={() => setAdding(true)} aria-label={L('Thêm giao dịch', 'Add transaction')}>＋</button>
 
       {(adding || edit) && (
-        <Modal title={edit ? 'Sửa giao dịch' : 'Thêm giao dịch'} onClose={() => { setEdit(null); setAdding(false); }}>
+        <Modal title={edit ? L('Sửa giao dịch', 'Edit transaction') : L('Thêm giao dịch', 'Add transaction')} onClose={() => { setEdit(null); setAdding(false); }}>
           <Form
             fields={fields}
             initial={edit ? { ...edit, amount: toMajor(edit.amount, edit.currency), category_id: edit.category_id ? String(edit.category_id) : '', account_id: edit.account_id ? String(edit.account_id) : '' } : {}}
@@ -161,8 +161,8 @@ export default function Transactions({ onRefresh }) {
           />
           {edit && (
             <div className="between" style={{ marginTop: 12 }}>
-              <p className="mini" style={{ margin: 0 }}>💡 Sửa danh mục thì FinMate tự học cho lần sau.</p>
-              <button className="btn sm danger" onClick={() => del(edit.id)}>Xoá</button>
+              <p className="mini" style={{ margin: 0 }}>{L('💡 Sửa danh mục thì FinMate tự học cho lần sau.', '💡 FinMate learns from category changes.')}</p>
+              <button className="btn sm danger" onClick={() => del(edit.id)}>{L('Xoá', 'Delete')}</button>
             </div>
           )}
         </Modal>

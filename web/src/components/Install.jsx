@@ -1,3 +1,4 @@
+import { L } from '../lib/i18n.js';
 import React, { useEffect, useState } from 'react';
 import { Card } from './ui.jsx';
 
@@ -120,11 +121,11 @@ export function InstallNudge({ onOpen }) {
   return (
     <div className="note mini" style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
       <span style={{ flex: 1 }}>
-        📲 Thêm FinMate vào màn hình chính để dùng như app —{' '}
-        {isIOS() ? 'và để Safari không dọn mất sổ của bạn.' : 'mở nhanh hơn, chạy được khi mất mạng.'}
+        {L('📲 Thêm FinMate vào màn hình chính để dùng như app —', '📲 Add FinMate to your home screen to use it like an app:')}{' '}
+        {isIOS() ? L('và để Safari không dọn mất sổ của bạn.', 'it also stops Safari from clearing your data.') : L('mở nhanh hơn, chạy được khi mất mạng.', 'faster to open and works offline.')}
       </span>
-      <button className="btn sm" onClick={onOpen}>Cách cài</button>
-      <button className="btn sm ghost" aria-label="Ẩn lời nhắc" onClick={hide}>✕</button>
+      <button className="btn sm" onClick={onOpen}>{L('Cách cài', 'How to')}</button>
+      <button className="btn sm ghost" aria-label={L('Ẩn lời nhắc', 'Dismiss')} onClick={hide}>✕</button>
     </div>
   );
 }
