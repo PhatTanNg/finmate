@@ -46,7 +46,12 @@ export function money(minor, code = baseCurrency()) {
 
 /** "€4.50", "1,200", "12,50 euro", "2.5k" -> { value, code } in major units. */
 export function parseMoney(text) {
-  const m = /(€|£|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)\s?(k\b)?\s?(€|£|euros?\b|eur\b|pounds?\b|gbp\b|dollars?\b|usd\b)?/i.exec(text);
+  const re = /(€|£|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?)\s?(k\b)?\s?(€|£|euros?\b|eur\b|pounds?\b|gbp\b|dollars?\b|usd\b)?/gi;
+  const found = [...String(text).matchAll(re)];
+  // Prefer a number carrying a currency, then one that is not a count ("2 coffees", "3 months").
+  const m = found.find((x) => x[1] || x[4])
+    || found.find((x) => !/^\s*(people|[a-z]+s)\b/i.test(String(text).slice(x.index + x[0].length)))
+    || found[0];
   if (!m) return null;
   const raw = /,\d{3}/.test(m[2]) ? m[2].replace(/,/g, '') : m[2].replace(',', '.');
   const value = Number(raw) * (m[3] ? 1000 : 1);
@@ -58,19 +63,27 @@ export function parseMoney(text) {
 
 /** First visit in English: a euro ledger with one account, ready to type into. */
 export function setupEnglish() {
-  const used = get('SELECT COUNT(*) n FROM transactions').n;
-  if (!used) {
+  const p = get('SELECT onboarded FROM profile WHERE id = 1') || {};
+  const fresh = !p.onboarded
+    && !get('SELECT COUNT(*) n FROM transactions').n
+    && !get('SELECT COUNT(*) n FROM accounts WHERE balance <> 0').n;
+  // Once only: the ledger then counts as set up, so a currency chosen later is never overwritten.
+  if (fresh) {
     update('profile', 1, { currency: 'EUR', onboarded: 1, onboarding_step: 'done' });
     // The starter accounts were created in dong; nothing is in them yet, so make them euro.
-    run("UPDATE accounts SET currency = 'EUR' WHERE balance = 0");
-    run("UPDATE accounts SET name = 'Cash' WHERE name = 'Tiền mặt' AND balance = 0");
-    const accounts = get('SELECT COUNT(*) n FROM accounts WHERE is_active = 1').n;
-    if (!accounts) insert('accounts', { name: 'Cash', type: 'cash', currency: 'EUR', balance: 0, opening_balance: 0 });
+    run("UPDATE accounts SET currency = 'EUR'");
+    run("UPDATE accounts SET name = 'Cash' WHERE name = 'Tiền mặt'");
+    if (!get('SELECT COUNT(*) n FROM accounts WHERE is_active = 1').n) {
+      insert('accounts', { name: 'Cash', type: 'cash', currency: 'EUR', balance: 0, opening_balance: 0 });
+    }
   }
-  // Swap the Vietnamese welcome for an English one if nobody has spoken yet.
+  // Swap the Vietnamese greeting for an English one if nobody has spoken yet.
+  // Only greetings go: bank and autopilot notices stay.
   if (!get("SELECT COUNT(*) n FROM chat_messages WHERE role = 'user'").n) {
-    run('DELETE FROM chat_messages');
-    insert('chat_messages', { role: 'assistant', content: WELCOME, intent: 'welcome', data: '{}' });
+    run("DELETE FROM chat_messages WHERE intent IN ('greeting', 'onboarding')");
+    if (!get('SELECT COUNT(*) n FROM chat_messages').n) {
+      insert('chat_messages', { role: 'assistant', content: WELCOME, intent: 'welcome', data: '{}' });
+    }
   }
 }
 
@@ -93,7 +106,7 @@ export function replyEnglish(text) {
     deleteTransaction(last.id);
     return { intent: 'undo', refresh: true, reply: `↩️ Removed **${money(last.amount, last.currency)}** (${last.note || 'no note'}).` };
   }
-  if (/\b(balance|how much (money )?do i have|left)\b/.test(n)) {
+  if (/\bbalance\b|how much (money )?(do i have|is left)|how much.*\bleft\b/.test(n)) {
     const rows = all('SELECT name, balance, currency FROM accounts WHERE is_active = 1');
     return { intent: 'query_balance', reply: `**Your balances**\n${rows.map((a) => `• ${a.name}: **${money(a.balance, a.currency || baseCurrency())}**`).join('\n') || 'No accounts yet.'}` };
   }
@@ -106,7 +119,7 @@ export function replyEnglish(text) {
 
   const amount = parseMoney(n);
   // Plans and questions that mention money must not land in the ledger.
-  if (amount && !isQuestion && !/\b(want|plan|should|budget|goal|save|afford|will|going to|next)\b/.test(n)) {
+  if (amount && !isQuestion && !/\b(i want|i'd like|i plan|planning|should|budget|goal|save|saving|afford|i will|i'll|going to|next (week|month|year))\b/.test(n)) {
     const income = INCOME.find(([, , re]) => re.test(n));
     const found = income || CATEGORIES.find(([, , re]) => re.test(n));
     const code = amount.code || baseCurrency();

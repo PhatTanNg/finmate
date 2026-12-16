@@ -1,3 +1,4 @@
+import { L } from '../lib/i18n.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 /** Bỏ dấu tiếng Việt để gõ "muc tieu" cũng tìm ra "Mục tiêu". */
@@ -42,17 +43,17 @@ export default function CommandPalette({ items, onClose }) {
 
   return (
     <div className="cmdk-bg" onMouseDown={onClose}>
-      <div className="cmdk" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label="Bảng lệnh">
+      <div className="cmdk" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-label={L('Bảng lệnh', 'Command palette')}>
         <input
           ref={inputRef}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={key}
-          placeholder="Đi tới trang, đổi chủ đề, ghi chi tiêu…"
-          aria-label="Tìm lệnh"
+          placeholder={L('Đi tới trang, đổi chủ đề, ghi chi tiêu…', 'Go to a page or change the theme…')}
+          aria-label={L('Tìm lệnh', 'Search commands')}
         />
         <div className="cmdk-list" ref={listRef}>
-          {hits.length === 0 && <div className="empty">Không có kết quả cho “{q}”</div>}
+          {hits.length === 0 && <div className="empty">{L('Không có kết quả cho', 'No results for')} “{q}”</div>}
           {hits.map((it, n) => (
             <button
               key={it.id}
@@ -67,9 +68,9 @@ export default function CommandPalette({ items, onClose }) {
           ))}
         </div>
         <div className="cmdk-foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> chọn</span>
-          <span><kbd>Enter</kbd> mở</span>
-          <span><kbd>Esc</kbd> đóng</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> {L('chọn', 'select')}</span>
+          <span><kbd>Enter</kbd> {L('mở', 'open')}</span>
+          <span><kbd>Esc</kbd> {L('đóng', 'close')}</span>
         </div>
       </div>
     </div>

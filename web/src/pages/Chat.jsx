@@ -13,7 +13,50 @@ const DEFAULT_QUICK = EN
 ];
 
 /** Tên công cụ -> nhãn ngắn để người dùng thấy AI vừa làm gì trong app. */
-const TOOL_LABEL = {
+const TOOL_LABEL = EN ? {
+  ghi_giao_dich: '✍️ Transaction logged',
+  xoa_giao_dich: '🗑️ Transaction deleted',
+  sua_giao_dich: '✏️ Transaction edited',
+  hoan_tac_gan_nhat: '↩️ Undone',
+  hoan_tac: '↩️ Undone',
+  tao_tai_khoan: '🏦 Account added',
+  sua_tai_khoan: '🏦 Account edited',
+  xoa_tai_khoan: '🏦 Account deleted',
+  capnhat_so_du: '💰 Balance updated',
+  tao_muc_tieu: '🎯 Goal created',
+  sua_muc_tieu: '🎯 Goal edited',
+  xoa_muc_tieu: '🎯 Goal deleted',
+  gop_tien_muc_tieu: '🎯 Added to goal',
+  dat_ngan_sach: '📊 Budget set',
+  xoa_ngan_sach: '📊 Budget removed',
+  dat_phan_bo_quy: '🧺 Funds re-split',
+  can_bang_phan_bo: '🧺 Funds balanced to 100%',
+  chuyen_quy: '🔁 Moved between funds',
+  tao_quy: '🧺 Fund saved',
+  dat_muc_tieu_quy: '🧺 Fund target set',
+  dong_quy: '🧺 Fund closed',
+  mo_lai_quy: '🧺 Fund reopened',
+  xoa_quy: '🧺 Fund deleted',
+  them_nguon_thu: '💼 Income source added',
+  sua_nguon_thu: '💼 Income source edited',
+  xoa_nguon_thu: '💼 Income source deleted',
+  them_no: '💳 Debt added',
+  sua_no: '💳 Debt edited',
+  xoa_no: '💳 Debt deleted',
+  tra_no: '💳 Repayment logged',
+  them_dau_tu: '📈 Investment added',
+  xoa_dau_tu: '📈 Investment deleted',
+  cap_nhat_gia: '📈 Prices updated',
+  tao_giao_dich_dinh_ky: '🔁 Recurring payment set',
+  sua_dinh_ky: '🔁 Recurring payment edited',
+  xoa_dinh_ky: '🔁 Recurring payment deleted',
+  cap_nhat_ho_so: '👤 Profile updated',
+  hoan_tat_thiet_lap: '✅ Setup complete',
+  ghi_nho: '🧠 Remembered',
+  quen_di: '🧠 Forgotten',
+  don_trung_lap: '🧹 Duplicates removed',
+  xoa_het_du_lieu: '🗑️ All data erased',
+} : {
   ghi_giao_dich: '✍️ Đã ghi giao dịch',
   xoa_giao_dich: '🗑️ Đã xoá giao dịch',
   sua_giao_dich: '✏️ Đã sửa giao dịch',
@@ -59,7 +102,44 @@ const TOOL_LABEL = {
 };
 
 /** Nhãn hiện lúc AI đang làm — khác thì hiện tên công cụ để người dùng vẫn biết chuyện gì đang xảy ra. */
-const DOING = {
+const DOING = EN ? {
+  ghi_giao_dich: 'Logging a transaction',
+  capnhat_so_du: 'Updating a balance',
+  tao_tai_khoan: 'Opening an account',
+  tao_muc_tieu: 'Creating a goal',
+  gop_tien_muc_tieu: 'Adding to a goal',
+  dat_ngan_sach: 'Setting a budget',
+  dat_phan_bo_quy: 'Re-splitting funds',
+  can_bang_phan_bo: 'Balancing funds',
+  chuyen_quy: 'Moving funds',
+  tao_quy: 'Opening a fund',
+  dat_muc_tieu_quy: 'Setting a fund target',
+  dong_quy: 'Closing a fund',
+  them_nguon_thu: 'Adding an income source',
+  them_no: 'Adding a debt',
+  tra_no: 'Logging a repayment',
+  them_dau_tu: 'Adding an investment',
+  cap_nhat_gia: 'Updating prices',
+  tao_giao_dich_dinh_ky: 'Setting a recurring payment',
+  cap_nhat_ho_so: 'Updating your profile',
+  ghi_nho: 'Remembering',
+  hoan_tac: 'Undoing',
+  don_trung_lap: 'Removing duplicates',
+  xem_chi_tieu: 'Checking spending',
+  xem_giao_dich: 'Searching transactions',
+  xem_tai_san: 'Working out net worth',
+  xem_tu_do_tai_chinh: 'Working out the freedom date',
+  xem_du_bao: 'Forecasting cash flow',
+  xem_ngan_sach: 'Checking budgets',
+  xem_no: 'Checking debts',
+  xem_dau_tu: 'Checking investments',
+  xem_suc_khoe: 'Scoring financial health',
+  xem_xu_huong: 'Checking trends',
+  tu_van_tien_du: 'Planning spare cash',
+  xem_ty_gia: 'Checking exchange rates',
+  tinh_chuyen_tien: 'Working out transfer fees',
+  tinh_thue: 'Working out tax',
+} : {
   ghi_giao_dich: 'Đang ghi giao dịch', capnhat_so_du: 'Đang cập nhật số dư', tao_tai_khoan: 'Đang mở tài khoản',
   tao_muc_tieu: 'Đang tạo mục tiêu', gop_tien_muc_tieu: 'Đang góp vào mục tiêu', dat_ngan_sach: 'Đang đặt ngân sách',
   dat_phan_bo_quy: 'Đang chia lại quỹ', can_bang_phan_bo: 'Đang cân bằng quỹ', chuyen_quy: 'Đang chuyển quỹ',
@@ -74,7 +154,7 @@ const DOING = {
   tinh_chuyen_tien: 'Đang tính phí chuyển tiền', tinh_thue: 'Đang tính thuế',
 };
 const doing = (name, args = {}) => {
-  const base = DOING[name] || `Đang chạy ${name}`;
+  const base = DOING[name] || `${L('Đang chạy', 'Running')} ${name}`;
   const bits = [args.so_tien && `${args.so_tien}${args.dong_tien ? ` ${args.dong_tien}` : ''}`, args.mo_ta || args.ten || args.quy || args.muc_tieu || args.tai_khoan || args.danh_muc]
     .filter(Boolean);
   return bits.length ? `${base}: ${bits.join(' · ')}` : base;
@@ -84,6 +164,9 @@ const doing = (name, args = {}) => {
 // ngay trên máy để người dùng biết trước khi ngồi chờ thu nhỏ mười mấy tấm rồi
 // mới bị máy chủ từ chối.
 const MAX_SHOTS = 10;
+
+const history = () => (EN ? api.post('/chat/english').catch(() => {}) : Promise.resolve())
+  .then(() => api.get('/chat/history'));
 
 const THINKING = [L('Đang đọc dữ liệu của bạn…', 'Reading your data…'), L('Đang tra số liệu…', 'Looking up figures…'), L('Đang tính toán…', 'Calculating…'), L('Sắp xong rồi…', 'Almost done…')];
 
@@ -101,7 +184,7 @@ function shrinkImage(file, max = 1600, quality = 0.85) {
       URL.revokeObjectURL(url);
       resolve(c.toDataURL('image/jpeg', quality));
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được ảnh này.')); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(L('Không đọc được ảnh này.', 'Could not read this image.'))); };
     img.src = url;
   });
 }
@@ -125,7 +208,7 @@ export default function Chat({ onRefresh, offline = false }) {
   const fileRef = useRef(null);
 
   useEffect(() => {
-    api.get('/chat/history').then((d) => {
+    history().then((d) => {
       setMessages(d.messages || []);
       setOnboarding(!d.profile?.onboarded);
       setProps(Object.fromEntries((d.proposals || []).map((p) => [p.id, p])));
@@ -166,7 +249,7 @@ export default function Chat({ onRefresh, offline = false }) {
     // trường hợp hiếm. Thay thế thì mỗi lần bấm lại là mất công chọn từ đầu.
     const conTrong = MAX_SHOTS - shots.length;
     if (conTrong <= 0) {
-      setMessages((m) => [...m, { role: 'assistant', content: `⚠️ Mỗi lượt gửi tối đa ${MAX_SHOTS} ảnh. Gửi xấp này trước rồi chọn tiếp nhé.`, id: `e${Date.now()}` }]);
+      setMessages((m) => [...m, { role: 'assistant', content: L(`⚠️ Mỗi lượt gửi tối đa ${MAX_SHOTS} ảnh. Gửi xấp này trước rồi chọn tiếp nhé.`, `⚠️ Up to ${MAX_SHOTS} images at a time. Send these first.`), id: `e${Date.now()}` }]);
       return;
     }
     const bo = files.slice(0, conTrong);
@@ -176,7 +259,7 @@ export default function Chat({ onRefresh, offline = false }) {
       const moi = await Promise.all(bo.map((f) => shrinkImage(f)));
       setShots((cu) => [...cu, ...moi]);
       if (du > 0) {
-        setMessages((m) => [...m, { role: 'assistant', content: `⚠️ Chỉ nhận ${MAX_SHOTS} ảnh mỗi lượt nên mình bỏ qua ${du} tấm cuối.`, id: `e${Date.now()}` }]);
+        setMessages((m) => [...m, { role: 'assistant', content: L(`⚠️ Chỉ nhận ${MAX_SHOTS} ảnh mỗi lượt nên mình bỏ qua ${du} tấm cuối.`, `⚠️ Only ${MAX_SHOTS} images at a time, so the last ${du} were skipped.`), id: `e${Date.now()}` }]);
       }
       taRef.current?.focus();
     } catch (err) {
@@ -201,7 +284,7 @@ export default function Chat({ onRefresh, offline = false }) {
     setText('');
     setShots([]);
     if (taRef.current) taRef.current.style.height = 'auto';
-    const macDinh = images.length > 1 ? 'Ghi giúp mình các giao dịch trong những ảnh này.' : 'Ghi giúp mình giao dịch trong ảnh này.';
+    const macDinh = images.length > 1 ? L('Ghi giúp mình các giao dịch trong những ảnh này.', 'Log the transactions in these images.') : L('Ghi giúp mình giao dịch trong ảnh này.', 'Log the transaction in this image.');
     setMessages((m) => [...m, { role: 'user', content: content || macDinh, images, id: `u${Date.now()}` }]);
     setBusy(true);
     setSteps([]);
@@ -226,7 +309,7 @@ export default function Chat({ onRefresh, offline = false }) {
       setOnboarding(Boolean(r.onboarding));
       if (r.refresh || r.onboarded || r.intent === 'onboarding') onRefresh?.();
     } catch (e) {
-      setMessages((m) => [...m, { role: 'assistant', content: `⚠️ Không gửi được: ${e.message}`, id: `e${Date.now()}` }]);
+      setMessages((m) => [...m, { role: 'assistant', content: `⚠️ ${L('Không gửi được', 'Could not send')}: ${e.message}`, id: `e${Date.now()}` }]);
     } finally {
       setBusy(false);
       setSteps([]);
@@ -240,14 +323,14 @@ export default function Chat({ onRefresh, offline = false }) {
     setDecided((x) => ({ ...x, [pid]: 'busy' }));
     try {
       const r = await api.post(`/ai/proposals/${pid}/${yes ? 'accept' : 'reject'}`);
-      if (r.ok === false) throw new Error(r.error || 'Không làm được');
+      if (r.ok === false) throw new Error(r.error || L('Không làm được', 'That did not work'));
       setDecided((x) => ({ ...x, [pid]: yes ? 'done' : 'skip' }));
       const p = props[pid];
       if (yes) {
-        setMessages((m) => [...m, { role: 'assistant', content: `✅ Xong: **${p?.tieu_de || 'đề xuất'}**.${r.so_buoc > 1 ? ` (${r.so_buoc} bước)` : ''}\n_Không ưng thì bấm Hoàn tác — mọi thứ trả về như cũ._`, id: `a${Date.now()}`, data: { batch: r.batch, mutated: r.mutates, tools: (r.ket_qua || []).map((x) => x.tool) } }]);
+        setMessages((m) => [...m, { role: 'assistant', content: L(`✅ Xong: **${p?.tieu_de || 'đề xuất'}**.${r.so_buoc > 1 ? ` (${r.so_buoc} bước)` : ''}\n_Không ưng thì bấm Hoàn tác — mọi thứ trả về như cũ._`, `✅ Done: **${p?.tieu_de || 'proposal'}**.\n_Press Undo to put everything back._`), id: `a${Date.now()}`, data: { batch: r.batch, mutated: r.mutates, tools: (r.ket_qua || []).map((x) => x.tool) } }]);
         if (r.mutates) onRefresh?.();
       } else {
-        setMessages((m) => [...m, { role: 'assistant', content: `Được, mình bỏ qua "${p?.tieu_de || 'đề xuất'}".`, id: `a${Date.now()}` }]);
+        setMessages((m) => [...m, { role: 'assistant', content: L(`Được, mình bỏ qua "${p?.tieu_de || 'đề xuất'}".`, `OK, skipped "${p?.tieu_de || 'proposal'}".`), id: `a${Date.now()}` }]);
       }
     } catch (e) {
       setDecided((x) => ({ ...x, [pid]: undefined }));
@@ -257,13 +340,13 @@ export default function Chat({ onRefresh, offline = false }) {
 
   async function undoBatch(batch) {
     if (!batch || undone[batch]) return;
-    if (!window.confirm('Trả lại toàn bộ dữ liệu về trước lượt này? (số dư, quỹ, mục tiêu đều được khôi phục)')) return;
+    if (!window.confirm(L('Trả lại toàn bộ dữ liệu về trước lượt này? (số dư, quỹ, mục tiêu đều được khôi phục)', 'Restore all data to before this turn? (balances, funds and goals)'))) return;
     setUndone((u) => ({ ...u, [batch]: 'busy' }));
     try {
       const r = await api.post('/ai/undo', { batch });
-      if (r.ok === false) throw new Error(r.error || 'Không hoàn tác được');
+      if (r.ok === false) throw new Error(r.error || L('Không hoàn tác được', 'Could not undo'));
       setUndone((u) => ({ ...u, [batch]: true }));
-      setMessages((m) => [...m, { role: 'assistant', content: `↩️ Đã hoàn tác ${r.so_thao_tac_hoan_tac} thao tác của lượt đó. Dữ liệu đã về như trước.`, id: `a${Date.now()}` }]);
+      setMessages((m) => [...m, { role: 'assistant', content: L(`↩️ Đã hoàn tác ${r.so_thao_tac_hoan_tac} thao tác của lượt đó. Dữ liệu đã về như trước.`, `↩️ Undid ${r.so_thao_tac_hoan_tac} actions from that turn.`), id: `a${Date.now()}` }]);
       onRefresh?.();
     } catch (e) {
       setUndone((u) => ({ ...u, [batch]: false }));
@@ -272,9 +355,9 @@ export default function Chat({ onRefresh, offline = false }) {
   }
 
   async function restart() {
-    if (!window.confirm('Bắt đầu lại cuộc trò chuyện? (dữ liệu tài chính vẫn giữ nguyên)')) return;
+    if (!window.confirm(L('Bắt đầu lại cuộc trò chuyện? (dữ liệu tài chính vẫn giữ nguyên)', 'Restart the chat? (your financial data is kept)'))) return;
     await api.post('/chat/reset', { keep_data: true });
-    const d = await api.get('/chat/history');
+    const d = await history();
     setMessages(d.messages || []);
     setQuick(DEFAULT_QUICK);
     setOnboarding(!d.profile?.onboarded);
@@ -296,15 +379,15 @@ export default function Chat({ onRefresh, offline = false }) {
           <h1>{L('Cố vấn tài chính', 'Money assistant')}</h1>
           <p>{hint}</p>
         </div>
-        <button className="btn sm ghost" onClick={restart} title="Bắt đầu lại cuộc trò chuyện">↻</button>
+        <button className="btn sm ghost" onClick={restart} title={L('Bắt đầu lại cuộc trò chuyện', 'Restart chat')}>↻</button>
       </div>
       {ai && !offline && (
         <div className={`ai-mode ${ai.enabled ? (ai.trang_thai?.loi_gan_nhat ? 'warn' : 'on') : 'off'}`}>
           {ai.enabled
             ? (ai.trang_thai?.loi_gan_nhat
-              ? <>⚠️ AI <b>{ai.model}</b> đang lỗi: <code>{String(ai.trang_thai.loi_gan_nhat).slice(0, 110)}</code>{' '}
+              ? <>⚠️ AI <b>{ai.model}</b> {L('đang lỗi', 'has an error')}: <code>{String(ai.trang_thai.loi_gan_nhat).slice(0, 110)}</code>{' '}
                 <button className="lnk" onClick={() => { location.hash = 'settings'; }}>{L('Kiểm tra key', 'Check key')}</button></>
-              : <>🤖 Cố vấn AI đang bật · <b>{ai.model}</b></>)
+              : <>🤖 {L('Cố vấn AI đang bật', 'AI advisor on')} · <b>{ai.model}</b></>)
             : <>📐 {L('Đang trả lời bằng', 'Answering with')} <b>{L('bộ luật', 'built-in rules')}</b> — {L('chưa có key AI được lưu.', 'no AI key saved.')}{' '}
               <button className="lnk" onClick={() => { location.hash = 'settings'; }}>{L('Dán key trong Cài đặt', 'Add a key in Settings')}</button></>}
         </div>
@@ -327,7 +410,7 @@ export default function Chat({ onRefresh, offline = false }) {
           const pid = m.data?.proposal;
           const prop = pid && m.intent === 'proposal' ? props[pid] : null;
           const showButtons = prop && prop.trang_thai === 'pending' && !decided[pid];
-          const origin = m.intent === 'ingest' ? '💳 Tự động từ ngân hàng' : m.intent === 'brief' ? '☀️ Bản tin sáng' : m.intent === 'autopilot' ? '🤖 Tự lái đã làm' : m.intent === 'ai_review' ? '🔍 Tự rà soát' : null;
+          const origin = m.intent === 'ingest' ? L('💳 Tự động từ ngân hàng', '💳 From your bank') : m.intent === 'brief' ? L('☀️ Bản tin sáng', '☀️ Morning brief') : m.intent === 'autopilot' ? L('🤖 Tự lái đã làm', '🤖 Autopilot') : m.intent === 'ai_review' ? L('🔍 Tự rà soát', '🔍 Auto review') : null;
           return (
             <div key={m.id ?? `${m.role}${m.created_at}${m.content?.slice(0, 8)}`} className={`msg ${m.role}`}>
               <div className="av">{m.role === 'user' ? '' : 'F'}</div>
@@ -336,7 +419,7 @@ export default function Chat({ onRefresh, offline = false }) {
                   {(m.images?.length || m.image) && (
                     <div className={`shots${(m.images?.length || 1) > 1 ? ' many' : ''}`}>
                       {(m.images?.length ? m.images : [m.image]).map((src, i) => (
-                        <img key={src.slice(-24) + i} className="shot" src={src} alt={m.images?.length > 1 ? `ảnh đã gửi ${i + 1}/${m.images.length}` : 'ảnh đã gửi'} />
+                        <img key={src.slice(-24) + i} className="shot" src={src} alt={m.images?.length > 1 ? `${L('ảnh đã gửi', 'sent image')} ${i + 1}/${m.images.length}` : L('ảnh đã gửi', 'sent image')} />
                       ))}
                     </div>
                   )}
@@ -350,7 +433,7 @@ export default function Chat({ onRefresh, offline = false }) {
                           <div className="ic">💡</div>
                           <div style={{ minWidth: 0, flex: 1 }}>
                             <div className="t">{prop.tieu_de}</div>
-                            {prop.hanh_dong?.length > 1 && <div className="s">{prop.hanh_dong.length} bước, làm một lượt — hoàn tác được cả cụm.</div>}
+                            {prop.hanh_dong?.length > 1 && <div className="s">{prop.hanh_dong.length} {L('bước, làm một lượt — hoàn tác được cả cụm.', 'steps in one go, undone together.')}</div>}
                             <div className="btns">
                               <button className="btn primary sm" onClick={() => decide(pid, true)}>{L('Đồng ý, làm đi', 'Yes, do it')}</button>
                               <button className="btn sm" onClick={() => decide(pid, false)}>{L('Bỏ qua', 'Skip')}</button>
@@ -358,7 +441,7 @@ export default function Chat({ onRefresh, offline = false }) {
                           </div>
                         </div>
                       )
-                      : <span className="act-chip dim">{decided[pid] === 'busy' ? '⏳ Đang làm…' : decided[pid] === 'done' ? '✅ Đã làm' : 'Đã bỏ qua'}</span>}
+                      : <span className="act-chip dim">{decided[pid] === 'busy' ? L('⏳ Đang làm…', '⏳ Working…') : decided[pid] === 'done' ? L('✅ Đã làm', '✅ Done') : L('Đã bỏ qua', 'Skipped')}</span>}
                   </div>
                 )}
                 {(acts.length > 0 || canUndo || fb || origin) && (
@@ -366,11 +449,11 @@ export default function Chat({ onRefresh, offline = false }) {
                     {origin && <span className="act-chip">{origin}</span>}
                     {[...new Set(acts)].map((a) => <span key={a} className="act-chip">{a}</span>)}
                     {canUndo && (undone[batch] === true
-                      ? <span className="act-chip dim">↩️ Đã hoàn tác lượt này</span>
-                      : <button className="act-chip undo" disabled={undone[batch] === 'busy'} onClick={() => undoBatch(batch)} title="Trả dữ liệu về trước lượt này">↩️ Hoàn tác lượt này</button>)}
+                      ? <span className="act-chip dim">↩️ {L('Đã hoàn tác lượt này', 'Turn undone')}</span>
+                      : <button className="act-chip undo" disabled={undone[batch] === 'busy'} onClick={() => undoBatch(batch)} title={L('Trả dữ liệu về trước lượt này', 'Restore data to before this turn')}>↩️ {L('Hoàn tác lượt này', 'Undo this turn')}</button>)}
                     {fb && (fb.offline
-                      ? <span className="act-chip" title={fb.ly_do || ''}>📴 Bộ luật trả lời — đang ngoại tuyến</span>
-                      : <span className="act-chip warn" title={fb.ly_do || ''}>📐 Bộ luật trả lời — AI không phản hồi được{fb.ly_do ? `: ${String(fb.ly_do).slice(0, 80)}` : ''}</span>)}
+                      ? <span className="act-chip" title={fb.ly_do || ''}>📴 {L('Bộ luật trả lời — đang ngoại tuyến', 'Built-in rules: offline')}</span>
+                      : <span className="act-chip warn" title={fb.ly_do || ''}>📐 {L('Bộ luật trả lời — AI không phản hồi được', 'Built-in rules: AI did not respond')}{fb.ly_do ? `: ${String(fb.ly_do).slice(0, 80)}` : ''}</span>)}
                   </div>
                 )}
               </div>
@@ -411,21 +494,21 @@ export default function Chat({ onRefresh, offline = false }) {
             <div className="thumbs">
               {shots.map((src, i) => (
                 <div className="thumb" key={src.slice(-24) + i}>
-                  <img src={src} alt={`ảnh sắp gửi ${i + 1}`} />
+                  <img src={src} alt={`${L('ảnh sắp gửi', 'image to send')} ${i + 1}`} />
                   {shots.length > 1 && <span className="n">{i + 1}</span>}
                   <button
                     className="x"
                     onClick={() => setShots((cu) => cu.filter((_, j) => j !== i))}
-                    aria-label={`Bỏ ảnh ${i + 1}`}
+                    aria-label={`${L('Bỏ ảnh', 'Remove image')} ${i + 1}`}
                   >✕</button>
                 </div>
               ))}
             </div>
             <span>
-              {shots.length > 1 ? `${shots.length} ảnh sẽ gửi kèm` : 'Ảnh sẽ gửi kèm'}
-              {' — nhắn thêm gì đó hoặc bấm gửi luôn.'}
+              {shots.length > 1 ? `${shots.length} ${L('ảnh sẽ gửi kèm', 'images attached')}` : L('Ảnh sẽ gửi kèm', 'Image attached')}
+              {L(' — nhắn thêm gì đó hoặc bấm gửi luôn.', ': add a message or just send.')}
             </span>
-            <button onClick={() => setShots([])} aria-label="Bỏ hết ảnh">✕</button>
+            <button onClick={() => setShots([])} aria-label={L('Bỏ hết ảnh', 'Remove all images')}>✕</button>
           </div>
         )}
         <div className="chat-in">
@@ -439,8 +522,8 @@ export default function Chat({ onRefresh, offline = false }) {
             className={`attach ${shots.length ? 'on' : ''}`}
             onClick={() => fileRef.current?.click()}
             disabled={busy}
-            title={`Gửi ảnh: hoá đơn, sao kê, màn hình số dư, danh mục chứng khoán. Chọn được nhiều tấm một lúc (tối đa ${MAX_SHOTS}).`}
-            aria-label="Gửi ảnh từ thư viện hoặc chụp mới — chọn được nhiều tấm"
+            title={L(`Gửi ảnh: hoá đơn, sao kê, màn hình số dư, danh mục chứng khoán. Chọn được nhiều tấm một lúc (tối đa ${MAX_SHOTS}).`, `Send receipts or statements (up to ${MAX_SHOTS} images).`)}
+            aria-label={L('Gửi ảnh từ thư viện hoặc chụp mới — chọn được nhiều tấm', 'Add photos')}
           >
             📷{shots.length > 1 && <span className="badge">{shots.length}</span>}
           </button>
@@ -449,12 +532,12 @@ export default function Chat({ onRefresh, offline = false }) {
             className="inp"
             rows={1}
             enterKeyHint="send"
-            placeholder={shots.length ? `Ghi chú thêm cho ${shots.length > 1 ? `${shots.length} ảnh` : 'ảnh'} (không bắt buộc)…` : L('Nhắn cho cố vấn của bạn…', 'Try “lunch 12.50”')}
+            placeholder={shots.length ? L(`Ghi chú thêm cho ${shots.length > 1 ? `${shots.length} ảnh` : 'ảnh'} (không bắt buộc)…`, 'Add a note (optional)…') : L('Nhắn cho cố vấn của bạn…', 'Try “lunch 12.50”')}
             value={text}
             onChange={(e) => { setText(e.target.value); grow(e.target); }}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
           />
-          <button className="send" onClick={() => send()} disabled={busy || (!text.trim() && !shots.length)} aria-label="Gửi">
+          <button className="send" onClick={() => send()} disabled={busy || (!text.trim() && !shots.length)} aria-label={L('Gửi', 'Send')}>
             {busy ? '…' : '➤'}
           </button>
         </div>

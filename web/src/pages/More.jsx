@@ -67,11 +67,11 @@ export default function More({ go, d, theme, cycleTheme, themeLabel, themeIcon, 
       {onLogout && (
         <div className="note mini" style={{ marginTop: 10, display: 'flex', gap: 10, alignItems: 'center' }}>
           <span style={{ flex: 1 }}>
-            Đang đăng nhập: <b>{user?.name || user?.email || 'bạn'}</b>
+            {L('Đang đăng nhập:', 'Signed in as')} <b>{user?.name || user?.email || L('bạn', 'you')}</b>
             {user?.name && user?.email ? <span className="muted"> · {user.email}</span> : null}
-            <div className="muted">Sổ của bạn nằm trên tài khoản này — đăng nhập máy khác là có đủ.</div>
+            <div className="muted">{L('Sổ của bạn nằm trên tài khoản này — đăng nhập máy khác là có đủ.', 'Your data is on this account; sign in on another device to see it.')}</div>
           </span>
-          <button className="btn sm" onClick={onLogout}>Đăng xuất</button>
+          <button className="btn sm" onClick={onLogout}>{L('Đăng xuất', 'Sign out')}</button>
         </div>
       )}
       {canLock && (

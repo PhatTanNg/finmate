@@ -266,7 +266,7 @@ export function validImages(images, image = null) {
 export async function chat(text, { image = null, images = null, onEvent = null, offline = false, lang = 'vi' } = {}) {
   const message = String(text || '').trim();
   const imgs = validImages(images, image);
-  if (!message && !imgs.length) return { reply: 'Bạn muốn hỏi gì nào?', quick: [] };
+  if (!message && !imgs.length) return { reply: lang === 'en' ? 'What would you like to ask?' : 'Bạn muốn hỏi gì nào?', quick: [] };
   // Không lưu ảnh vào lịch sử (nặng và không cần thiết), chỉ ghi dấu là có ảnh
   // và có mấy tấm — để đọc lại lịch sử còn hiểu lượt đó dựa trên những gì.
   const dauAnh = imgs.length > 1 ? `\n📷 [đã gửi kèm ${imgs.length} ảnh]` : '\n📷 [đã gửi kèm ảnh]';
@@ -330,6 +330,19 @@ export async function chat(text, { image = null, images = null, onEvent = null, 
     // AI có bật mà không trả lời được: nói cho giao diện biết để người dùng
     // không tưởng câu trả lời theo mẫu bên dưới là của AI.
     fallback = { nguon: 'rules', ly_do: llmStatus().loi_gan_nhat || 'model không trả lời được', ...(llmPaused() ? { offline: true } : {}) };
+  }
+
+  // The model failed: an English reader still gets the English rules, not the Vietnamese ones.
+  if (lang === 'en' && !imgs.length) {
+    const res = replyEnglish(message);
+    saveMessage('assistant', res.reply, res.intent);
+    return { ...res, quick: QUICK_EN, ...(fallback ? { fallback } : {}) };
+  }
+
+  if (lang === 'en' && !agentEnabled()) {
+    const reply = 'Reading receipts needs an AI key (add one in Settings). Type the amount and shop instead, like “lunch 12.50”.';
+    saveMessage('assistant', reply, 'no_vision');
+    return { reply, intent: 'no_vision', quick: QUICK_EN };
   }
 
   if (imgs.length && !agentEnabled()) {
